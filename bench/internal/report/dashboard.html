@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Paku · Audio codec comparison</title>
+<style>
+:root{--ink:#122b34;--muted:#506872;--teal:#007764;--blue:#355eb2;--red:#ae3e24;--line:#d8e1e1;--mono:ui-monospace,'Liberation Mono',monospace}
+*{box-sizing:border-box}
+body{font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:#f3f6f6;margin:0}
+header{color:white;background:#102c35;border-top:4px solid #54dbba;padding:28px 0}
+.wrap{max-width:1260px;margin:auto;padding:0 clamp(14px,3vw,38px)}
+.flex{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand,.eyebrow,th,label,.meta{font:600 12px/1.5 var(--mono);letter-spacing:.045em;text-transform:uppercase}
+.brand{color:#73e3c5;display:flex;align-items:center;gap:10px;font-size:14px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(26px,3vw,38px);letter-spacing:-.04em;line-height:1.2;margin-top:9px}
+h2{font-size:21px;letter-spacing:-.025em}
+#machine{max-width:450px;font:13px/1.7 var(--mono);color:#d3e8e9}
+nav{display:flex;gap:20px;overflow-x:auto;white-space:nowrap;padding:17px 0 0}
+a,button{color:var(--teal);font-weight:650;text-decoration:none;cursor:pointer}
+a:hover,button:hover{text-decoration:underline}
+section,details{background:white;border:1px solid var(--line);border-radius:12px;padding:clamp(14px,2.2vw,26px);margin:16px 0;scroll-margin:16px}
+details{margin-bottom:34px}
+.eyebrow{color:var(--teal);margin-bottom:3px}
+.meta{color:var(--muted);letter-spacing:0}
+p,li{color:var(--muted);font-size:14px;max-width:94ch}
+p{margin-top:6px}
+.controls{display:grid;grid-template-columns:1fr 1.85fr .75fr 1fr auto;gap:12px;align-items:end;margin:19px 0;padding:14px;border-radius:8px;background:#f1f6f6}
+label{color:var(--muted);display:block;min-width:0}
+select,input,button{font:inherit;letter-spacing:0;color:var(--ink);border:1px solid #c6d3d7;border-radius:6px;background:white;padding:8px 10px;max-width:100%}
+input,select{display:block;width:100%;margin-top:4px;font:500 14px/1.4 system-ui,sans-serif}
+input{width:260px}
+select{cursor:pointer;height:38px}
+button{min-height:38px;font-weight:600;font-size:14px}
+:focus-visible{outline:3px solid #118974;outline-offset:2px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px;text-align:right}
+th{color:var(--muted);font-size:11px;vertical-align:bottom}
+td,th{padding:11px 13px;border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left;padding-left:0}
+td:last-child,th:last-child{padding-right:0}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#f6f9f9}
+td:first-child{font-weight:620}
+#compare{text-align:left}
+#compare th{padding-top:0}
+#compare select{border:0;border-bottom:1px solid #cadadd;border-radius:0;padding:0;height:30px;color:var(--ink);font-size:13px;font-weight:600;background:transparent}
+#compare td{padding-block:14px}
+#compare td:first-child{padding-left:10px;font-size:15px}
+#compare td:not(:first-child){width:21%;min-width:168px}
+.num{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:600 14px var(--mono)}
+small{font:500 12px/1.5 var(--mono);color:var(--muted)}
+.good{color:var(--teal)}
+.bad{color:var(--red)}
+.track{height:6px;margin-top:8px;background:#e7eeef;border-radius:2px;overflow:hidden;position:relative}
+.track i{display:block;height:100%;background:#577b8b}
+.ref,.ref:hover{background:#eff3fd}
+.ref .track i{background:var(--blue)}
+.ref td:first-child{color:var(--blue)}
+.track .positive{background:var(--teal)}
+.track .negative{background:#cf694e}
+.legend{padding-top:10px;border-top:1px solid var(--line);font-size:13px}
+#drill .flex label{min-width:155px}
+#drill .scroll,#raw .scroll{margin-top:12px;max-height:335px;border-block:1px solid var(--line)}
+.scroll thead{position:sticky;top:0;z-index:1;background:white}
+.link{display:block;background:none;text-align:left;padding:0;min-height:0;border:0;color:var(--teal);font-size:14px;max-width:330px;white-space:normal;overflow-wrap:anywhere}
+#differences td:last-child{min-width:145px;width:26%}
+#differences .track{margin:0;height:9px}
+#differences .track:after,.budget:after{content:"";position:absolute;top:0;bottom:0;width:1px;background:#435960;left:50%}
+.budget{width:140px;height:8px;margin:0}
+.budget:after{left:min(calc(100% - 1px),var(--deadline))}
+#voiceBody td:last-child{width:140px}
+#design table{text-align:left;white-space:normal;min-width:590px;margin-top:8px}
+#design td{vertical-align:top}
+#design td:first-child{white-space:nowrap}
+#design td:last-child{color:var(--muted)}
+#design .stage{text-align:right;white-space:nowrap}
+#design td.stage{font-family:var(--mono)}
+#design td.total{font-weight:700;background:#f1f6f6}
+#design td:last-child{min-width:260px}
+.core{--tint:var(--teal)}
+.format{--tint:var(--blue)}
+.playback{--tint:#985398}
+.key:before{content:"";display:inline-block;background:var(--tint);height:9px;width:9px;margin-right:6px;border-radius:2px}
+#decisionBudget{margin:16px 0;padding:14px;background:#f1f6f6;border-radius:8px}
+#decisionBudget .track{display:flex;height:9px;margin:12px 0;background:#dae6e6}
+#decisionBudget .segment{background:var(--tint)}
+#stageCosts{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px}
+#raw table{font-size:13px}
+#raw .scroll{max-height:450px}
+#listening .controls{grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));margin:14px 0}
+#qualityStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,178px),1fr));gap:10px}
+#qualityStats>div{border:1px solid var(--line);padding:12px;border-radius:8px}
+#qualityStats strong{display:block;font-size:19px;letter-spacing:-.01em;margin:3px 0}
+#qualityStats .track{display:flex;background:#d8e1e1}
+#listening .scroll{max-height:440px;margin-top:14px;border-block:1px solid var(--line)}
+#listening td{font-size:13px;padding-block:9px}
+#listening td:first-child{min-width:170px;width:25%;white-space:normal}
+#listening td small{display:block;font-size:11px}
+#listening .link{font-size:13px}
+#listenCount{font-weight:600;color:var(--ink);margin-top:12px}
+summary{font-weight:650;cursor:pointer}
+li+li{margin-top:7px}
+[hidden]{display:none!important}
+@media(max-width:740px){
+.controls{grid-template-columns:1fr 1fr}
+.controls label:nth-child(2){grid-column:1/-1;grid-row:2}
+.controls button{grid-column:1/-1}
+#compare td:first-child,#compare th:first-child{position:sticky;left:0;background:white;z-index:1;padding-left:2px;padding-right:8px;max-width:125px;overflow-wrap:anywhere;white-space:normal;box-shadow:2px 0 0 #eff4f4}
+#compare .ref td:first-child{background:#eff3fd}
+#design td,#design th{padding:10px 6px}
+#design td:first-child,#design th:first-child{position:sticky;left:0;background:white;white-space:normal;min-width:88px;box-shadow:2px 0 0 #eff4f4}
+}
+@media(max-width:500px){
+#design th.key:before{display:none}
+#design th{font-size:10px}
+#design td,#design th{padding-inline:4px}
+#design td:first-child,#design th:first-child{min-width:75px;font-size:12px}
+}
+@media print{body{background:white}nav,button,#raw{display:none}.scroll,#drill .scroll{max-height:none;overflow:visible}section{break-inside:avoid}*{print-color-adjust:exact}}
+</style>
+<header><div class="wrap flex">
+<div><div class="brand"><svg width="38" height="24" viewBox="0 0 38 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M2 10v4m6-9v14m6-17v20m6-14v8m6-12v16m6-13v10m5-7v4"/></svg>Paku / Benchmark</div>
+<h1>Audio codec comparison</h1></div><div id="machine"></div>
+</div></header>
+<main class="wrap">
+<noscript>This report needs JavaScript enabled to display the embedded measurements.</noscript>
+<nav aria-label="Report sections"><a href="#overview">Comparison</a><a href="#listening" id="listenNav" hidden>Audio quality</a><a href="#drill">By clip</a><a href="#playback">Playback budget</a><a href="#design">Decoder complexity</a><a href="#raw">Measurements</a></nav>
+<section id="overview">
+<div class="flex"><div><div class="eyebrow">01 / Single voice</div><h2>Codec tradeoffs</h2></div><div id="scope" class="meta" aria-live="polite"></div></div>
+<div class="controls">
+<label>Category<select id="category"></select></label>
+<label>Clip<select id="sample"></select></label>
+<label>Channels<select id="channels"><option value="">All</option><option value="1">Mono</option><option value="2">Stereo</option></select></label>
+<label>Reference<select id="reference"></select></label>
+<button id="reset">Reset</button>
+</div>
+<div class="scroll">
+<table id="compare" aria-label="Selected measurements by codec">
+<thead><tr><th>Codec</th>
+<th>Storage ↓<select id="storage" aria-label="Storage metric"><option value="Bytes">Total size</option><option value="bits">Bits / sample</option></select></th>
+<th>Decode time ↓<select id="speed" aria-label="Time metric"><option value="P99NS">Buffer p99</option><option value="P50NS">Buffer p50</option><option value="DecodeNS">Full clips, total</option></select></th>
+<th>Memory ↓<select id="memory" aria-label="Memory metric"><option value="LiveBytes">Heap / voice</option><option value="AllocBytes">Allocated / clip</option><option value="Allocs">Allocations / clip</option></select></th>
+<th>Quality <span id="qualityDirection">↑</span><select id="quality" aria-label="Quality metric"><option value="SNR">Mean SNR</option><option value="minSNR">Lowest SNR</option></select></th>
+</tr></thead><tbody id="comparison"></tbody>
+</table>
+</div>
+<p class="legend">Bars show measured values on a shared scale per column. Changes are relative to the <strong style="color:var(--blue)">reference</strong>. <strong class="good">Green</strong> favors the candidate and <strong class="bad">rust</strong> favors the reference.</p>
+<p id="explanation"></p>
+</section>
+<section id="listening" hidden>
+<div class="flex"><div><div class="eyebrow">Audio quality</div><h2>Passages to review</h2></div><a href="#overview">Edit clip filters ↑</a></div>
+<p>Each score compares a decode with original PCM. The cards show median gains across all matched clips. Small differences can change the counts even when listeners hear no difference.</p>
+<div class="controls">
+<label>Candidate<select id="listenCandidate"></select></label>
+<label>Reference<select id="listenReference"></select></label>
+<label>Filter table<select id="listenFilter"><option value="all">All matched clips</option>
+<option value="conflict">SNR and distance disagree</option>
+<option value="hidden">Better SNR, worse distance</option>
+<option value="loss">Worse distance</option></select></label>
+<label>Largest loss first<select id="listenSort"></select></label>
+</div>
+<div id="qualityStats"></div>
+<p>Positive gains favor the candidate. The bars count <strong class="good">wins</strong>, ties and <strong class="bad">losses</strong>. Each card excludes pairs with an unavailable or nonfinite value.</p>
+<p id="listenCount" aria-live="polite"></p>
+<div class="scroll"><table aria-label="Quality by clip"><thead><tr id="listenHead"><th>Clip</th></tr></thead><tbody id="listenBody"></tbody></table></div>
+<p id="listenGuide"></p>
+<p id="listenWindows"></p>
+<p>Worst SNR uses 20 ms windows with source level at least −60 dBFS RMS. Stereo shift measures the change in side-to-mid energy ratio against PCM. A positive shift means more relative side energy. Values closer to zero are better.</p>
+</section>
+<section id="drill">
+<div class="flex"><div><div class="eyebrow">02 / Head to head</div><h2>Where performance changes</h2></div>
+<div class="flex"><label>Group by<select id="group"><option>Category</option><option>Clip</option></select></label>
+<label>Candidate<select id="candidate"></select></label><label>Metric<select id="metric">
+<option value="SNR">SNR</option><option value="Bytes">Stored bytes</option><option value="P99NS">Buffer p99</option><option value="DecodeNS">Full decode</option><option value="LiveBytes">Heap / voice</option><option value="AllocBytes">Allocated / clip</option>
+</select></label></div></div>
+<p>Largest regressions first. Choose a category or clip to compare all codecs for that selection.</p>
+<div class="scroll"><table id="differences"><thead><tr><th id="groupName"></th><th id="groupSize"></th><th id="left"></th><th id="right"></th><th>Change</th><th>Worse ← · → Better</th></tr></thead><tbody id="diffBody"></tbody></table></div>
+</section>
+<section id="playback">
+<div class="eyebrow">03 / Concurrent playback</div>
+<h2>One millisecond for all voices</h2>
+<p id="voiceNote"></p>
+<div class="scroll"><table><thead><tr><th>Codec</th><th>Voices</th><th>p50</th><th>p99</th><th>Maximum</th><th>Misses / callbacks</th><th>p99 / 1 ms</th></tr></thead><tbody id="voiceBody"></tbody></table></div>
+<p id="budgetNote" class="legend"></p>
+</section>
+<section id="design">
+<div class="eyebrow">04 / Implementation</div>
+<h2>Decoder complexity</h2>
+<div id="decisionBudget" hidden>
+<div class="flex"><strong id="used"></strong><span id="remaining" class="meta"></span></div>
+<div id="decisionScale"></div><div id="stageCosts"></div>
+</div>
+<p>Counts cover branches, loops, non-default cases and short-circuit operators in each Go implementation. Scope includes validation and varies with feature support.</p>
+<p><strong>Core</strong> covers reconstruction of samples. <strong>Format</strong> covers parsing and validation. <strong>Playback</strong> covers buffer handling and seeking where available. New runs exclude benchmark adapters. Saved runs retain their original counts.</p>
+<div class="scroll"><table aria-label="Decoder decisions by codec"><thead><tr>
+<th>Codec</th>
+<th class="stage key core">Core</th><th class="stage key format">Format</th><th class="stage key playback">Playback</th>
+<th class="stage">Total</th><th class="stage">Functions</th><th>Implementation details</th>
+</tr></thead><tbody id="designBody"></tbody></table></div>
+<p class="legend">QOA and SEA use in-memory mono and stereo readers. SEA covers default CBR only. Paku includes seeking and stereo playback. MP3 includes the broader decoder library. Each total counts decisions across all three stages. Functions are listed separately.</p>
+</section>
+<section id="raw">
+<div class="flex"><div><div class="eyebrow">05 / Measurements</div><h2>Raw results by clip</h2></div>
+<input id="search" type="search" aria-label="Find a clip or codec" placeholder="Find a clip or codec"></div>
+<p id="rawScope" aria-live="polite"></p>
+<div class="scroll"><table><thead><tr id="rawHead"><th>Clip</th><th>Category</th><th>Codec</th><th>Frames</th><th>Hz</th><th>Channels</th><th>Stored B</th><th>SNR dB</th><th>p50 ns</th><th>p99 ns</th><th>Full ns</th><th>Heap B</th><th>Allocated B</th><th>Allocs</th></tr></thead><tbody id="rawBody"></tbody></table></div>
+</section>
+<details open><summary>Measurement notes</summary><ul id="notes"></ul></details>
+</main>
+<script type="application/json" id="results">BENCHMARK_DATA</script>
+<script>
+"use strict";
+const run=JSON.parse(document.getElementById("results").textContent);
+const $=id=>document.getElementById(id);
+const unique=xs=>Array.from(new Set(xs));
+const add=(parent,tag,text,style)=>{
+  const el=document.createElement(tag);
+  if(text!==undefined)el.textContent=text;
+  if(style)el.className=style;
+  parent.append(el);
+  return el;
+};
+const rows=run.Rows||[];
+const codecs=unique(rows.map(r=>r.Codec));
+const key=r=>JSON.stringify([r.Category,r.Sample]);
+const clips=new Map();
+for(const r of rows){
+  const id=key(r);
+  if(!clips.has(id))clips.set(id,{id,category:r.Category,channels:r.Channels,name:r.Sample,measurements:new Map()});
+  clips.get(id).measurements.set(r.Codec,r);
+}
+const all=[...clips.values()].sort((a,b)=>a.name.localeCompare(b.name));
+const choose=(id,text,value=text)=>$(id).add(new Option(text,value));
+const setBaseline=()=>{$("reference").value=codecs.find(x=>x.toUpperCase()==="QOA")||codecs[0];};
+const setCandidate=()=>{
+  const others=codecs.filter(c=>c!==$("reference").value);
+  $("candidate").value=others.find(c=>c==="Paku")||others[0]||codecs[0];
+};
+const fixed=(x,digits=2)=>x.toLocaleString("en-US",{minimumFractionDigits:digits,maximumFractionDigits:digits});
+const count=x=>x.toLocaleString("en-US",{maximumFractionDigits:2});
+const bytes=n=>n>=1048576?fixed(n/1048576)+" MiB":n>=1024?fixed(n/1024)+" KiB":count(n)+" B";
+const duration=ns=>ns>=1e9?fixed(ns/1e9)+" s":ns>=1e6?fixed(ns/1e6,3)+" ms":ns>=1000?fixed(ns/1000)+" µs":count(ns)+" ns";
+const snr=m=>m==="SNR"||m==="minSNR";
+const valid=x=>Number.isFinite(x);
+const qualityLabels={Distance:"Zimtohrli",WorstDistance:"Worst 200 ms",WorstSNR:"Worst 20 ms SNR",StereoDelta:"Stereo shift"};
+const qualityKeys=Object.keys(qualityLabels).filter(m=>rows.some(r=>valid(r[m])));
+const distance=m=>m==="Distance"||m==="WorstDistance";
+const higher=m=>snr(m)||m==="WorstSNR";
+const absolute=m=>m==="StereoDelta";
+const qualityValue=(m,v)=>absolute(m)&&valid(v)?Math.abs(v):v;
+const median=values=>{
+  if(!values.length)return NaN;
+  values.sort((a,b)=>a-b);
+  const i=Math.floor(values.length/2);
+  return values.length%2?values[i]:(values[i-1]+values[i])/2;
+};
+// Keep small distance changes readable without treating them as percentages.
+const qualityText=(m,v)=>{
+  if(!valid(v))return "—";
+  const scale=distance(m)?1e6:1;
+  const digits=distance(m)?2:absolute(m)?3:2;
+  const num=Math.abs(v*scale);
+  const text=num>0&&num<10**-digits?"<"+10**-digits:fixed(num,digits);
+  return (v<0?"−":"")+text+(distance(m)?"":" dB");
+};
+function format(m,x){
+  if(x===Infinity&&snr(m))return "Lossless";
+  if(!valid(x))return "—";
+  if(qualityKeys.includes(m))return qualityText(m,x);
+  if(snr(m))return fixed(x)+" dB";
+  if(m.endsWith("NS"))return duration(x);
+  if(m==="bits")return fixed(x,3);
+  if(m==="Allocs")return count(x);
+  return bytes(x);
+}
+function summarize(metric,rs){
+  if(!rs.length)return NaN;
+  const sum=xs=>xs.reduce((a,b)=>a+b,0);
+  if(metric==="bits")return 8*sum(rs.map(r=>r.Bytes))/sum(rs.map(r=>r.Frames*r.Channels));
+  const values=rs.map(r=>r[snr(metric)?"SNR":metric]);
+  if(qualityKeys.includes(metric))return median(values.filter(valid).map(v=>qualityValue(metric,v)));
+  if(snr(metric)){
+    const finite=values.filter(valid);
+    if(!finite.length)return Infinity;
+    return metric==="SNR"?sum(finite)/finite.length:Math.min(...finite);
+  }
+  if(metric==="LiveBytes"){
+    for(let i=values.length-1;i>=0;i--)if(!valid(values[i])||values[i]<0)values.splice(i,1);
+    if(!values.length)return NaN;
+  }
+  if(values.some(x=>!valid(x)||x<0))return NaN;
+  if(metric==="Bytes"||metric==="DecodeNS")return sum(values);
+  return median(values);
+}
+function change(m,x,ref){
+  if(qualityKeys.includes(m)&&valid(x)&&valid(ref)){
+    const delta=x-ref;
+    return {text:(delta>0?"+":"")+qualityText(m,delta),score:higher(m)?delta:-delta};
+  }
+  if(!valid(x)||!valid(ref)||(!snr(m)&&ref===0))return {text:"—",score:NaN};
+  const d=snr(m)?x-ref:100*(x-ref)/ref;
+  return {text:(d>0?"+":"")+fixed(d,snr(m)?2:1)+(snr(m)?" dB":"%"),score:snr(m)?d:-d};
+}
+const color=d=>d>0?"good":d<0?"bad":"";
+function bar(td,fraction,shade="",diverging=false){
+  const track=add(td,"div",undefined,"track");
+  track.setAttribute("aria-hidden","true");
+  const ink=add(track,"i",undefined,shade);
+  ink.style.width=100*Math.min(1,Math.abs(fraction))+"%";
+  if(diverging)ink.style.marginLeft=100*(.5+Math.min(0,fraction))+"%";
+  return track;
+}
+function members(){
+  return all.filter(c=>(!$("category").value||c.category===$("category").value)&&
+    (!$("channels").value||c.channels===Number($("channels").value)));
+}
+function updateClips(){
+  const channel=Number($("channels").value);
+  for(const opt of $("category").options)opt.disabled=!!channel && !!opt.value &&
+    !all.some(c=>c.category===opt.value && c.channels===channel);
+  $("sample").replaceChildren();
+  choose("sample","All clips","");
+  for(const c of members())choose("sample",c.name,c.id);
+}
+function selected(){return members().filter(c=>!$("sample").value||c.id===$("sample").value);}
+function matched(){return selected().filter(c=>c.measurements.size===codecs.length);}
+function comparison(){
+  const ref=$("reference").value;
+  const chosen=matched();
+  const metrics=["storage","speed","memory","quality"].map(id=>$(id).value);
+  $("qualityDirection").textContent=higher(metrics[3])?"↑":"↓";
+  const sums=new Map(codecs.map(c=>[c,metrics.map(m=>summarize(m,chosen.map(t=>t.measurements.get(c))))]));
+  const bounds=metrics.map((m,i)=>{
+    const xs=Array.from(sums.values(),v=>v[i]).filter(valid);
+    return [Math.min(0,...xs),Math.max(0,...xs)];
+  });
+  $("scope").textContent=chosen.length+" matched clip"+(chosen.length===1?"":"s")+" / "+codecs.length+" codecs";
+  $("comparison").replaceChildren();
+  for(const [codec,values] of sums){
+    const tr=add($("comparison"),"tr",undefined,codec===ref?"ref":"");
+    add(tr,"td",codec);
+    values.forEach((v,i)=>{
+      const m=metrics[i],td=add(tr,"td"),label=add(td,"div",undefined,"num");
+      const d=change(m,v,sums.get(ref)[i]);
+      add(label,"span",format(m,v));
+      add(label,"small",codec===ref?"Ref":d.text,codec===ref?"":color(d.score));
+      const [min,max]=bounds[i];
+      const shade=codec===ref?"":d.score>0?"positive":d.score<0?"negative":"";
+      if(valid(v))bar(td,(v-min)/(max-min||1),shade);
+      if(m==="Bytes"&&valid(v))td.title=count(v)+" bytes";
+    });
+  }
+  $("explanation").textContent="Buffer times are medians of per-clip percentiles for "+run.Buffer+" frames. Full decode sums clip medians including startup. Heap and allocations use per-clip medians. SNR excludes exact matches. Dashes mark unavailable values or undefined changes.";
+  if(qualityKeys.includes(metrics[3]))$("explanation").textContent+=" Quality uses the median of available per-clip scores. "+(distance(metrics[3])?"Distances are multiplied by one million. Smaller is better.":absolute(metrics[3])?"Stereo shift uses absolute changes in the side-to-mid ratio.":"Higher active-window SNR is better.");
+}
+function differences(){
+  const ref=$("reference").value,candidate=$("candidate").value,m=$("metric").value;
+  $("left").textContent=ref;
+  $("right").textContent=candidate;
+  const byCategory=$("group").value==="Category";
+  $("groupName").textContent=byCategory?"Category":"Clip";
+  $("groupSize").textContent=byCategory?"Clips":"Category";
+  const groups=new Map();
+  for(const c of matched()){
+    const id=byCategory?c.category:c.id;
+    if(!groups.has(id))groups.set(id,[]);
+    groups.get(id).push(c);
+  }
+  const ds=Array.from(groups,([id,group])=>{
+    const value=codec=>summarize(m,group.map(c=>c.measurements.get(codec)));
+    const v=value(candidate),b=value(ref);
+    return {id,group,v,b,...change(m,v,b)};
+  }).sort((a,b)=>(valid(a.score)?a.score:Infinity)-(valid(b.score)?b.score:Infinity));
+  const extent=Math.max(.00001,...ds.filter(d=>valid(d.score)).map(d=>Math.abs(d.score)));
+  $("diffBody").replaceChildren();
+  for(const d of ds){
+    const tr=add($("diffBody"),"tr");
+    const btn=add(add(tr,"td"),"button",byCategory?d.id:d.group[0].name,"link");
+    btn.onclick=()=>{
+      if(byCategory){
+        $("category").value=d.id;
+        updateClips();
+        $("group").value="Clip";
+      }else{
+        $("sample").value=d.id;
+      }
+      render();
+      $("overview").scrollIntoView();
+      $(byCategory?"category":"sample").focus({preventScroll:true});
+    };
+    add(tr,"td",byCategory?d.group.length:d.group[0].category);
+    add(tr,"td",format(m,d.b));
+    add(tr,"td",format(m,d.v));
+    add(tr,"td",d.text,color(d.score));
+    const td=add(tr,"td");
+    if(valid(d.score))bar(td,d.score/(2*extent),d.score>=0?"positive":"negative",true);
+  }
+  $("differences").parentElement.scrollTop=0;
+}
+const reviewMetrics=[...qualityKeys,"SNR"];
+const metricName=m=>(qualityLabels[m]||"SNR")+(distance(m)?" ×10⁶":"");
+function setupListening(){
+  if(!qualityKeys.length)return;
+  $("listenNav").hidden=$("listening").hidden=false;
+  for(const c of codecs){choose("listenCandidate",c);choose("listenReference",c);}
+  for(const m of reviewMetrics){
+    choose("listenSort",metricName(m),m);
+    if(m==="SNR")continue;
+    const label=metricName(m)+(higher(m)?" ↑":" ↓");
+    choose("quality",metricName(m),m);
+    choose("metric",label,m);
+    add($("listenHead"),"th",label);
+    add($("rawHead"),"th",metricName(m));
+  }
+  add($("listenHead"),"th","SNR ↑");
+  $("listenWindows").hidden=!qualityKeys.includes("Distance");
+  $("listenWindows").textContent="Zimtohrli distances are multiplied by one million. Lower is better. The clip score averages channels. The worst distance comes from a single channel in a 200 ms window, checked every 50 ms. Clips of 100–200 ms use the full recording. Shorter clips have no model score.";
+  for(const id of ["listenSort","listenFilter"])$(id).onchange=listening;
+  $("listenCandidate").onchange=()=>{$("candidate").value=$("listenCandidate").value;$("candidate").onchange();};
+  $("listenReference").onchange=()=>{$("reference").value=$("listenReference").value;$("reference").onchange();};
+}
+function passage(r,m){
+  if(!valid(r[m]))return "";
+  const kind=m==="WorstDistance"?"Distance":m==="WorstSNR"?"SNR":"";
+  if(!kind)return "";
+  const channel=r[kind+"Channel"],start=r[kind+"MS"]??0;
+  return " · "+count(start)+" ms"+(channel?" · Ch "+channel:"");
+}
+function qualityCard(m,gains){
+  const box=add($("qualityStats"),"div"),total=gains.length;
+  add(box,"div",metricName(m),"meta");
+  if(!total){add(box,"strong","—");add(box,"small","No paired scores");return;}
+  const wins=gains.filter(v=>v>0).length,losses=gains.filter(v=>v<0).length;
+  const gain=median(gains);
+  add(box,"strong",(gain>0?"+":"")+qualityText(m,gain),color(gain));
+  add(box,"small",wins+" wins · "+(total-wins-losses)+" tied · "+losses+" losses");
+  const track=add(box,"div",undefined,"track");
+  add(track,"i",undefined,"positive").style.width=wins*100/total+"%";
+  add(track,"i",undefined,"negative").style.cssText="margin-left:auto;width:"+losses*100/total+"%";
+}
+function listening(){
+  if(!qualityKeys.length)return;
+  const ref=$("reference").value,candidate=$("candidate").value;
+  $("listenReference").value=ref;
+  $("listenCandidate").value=candidate;
+  for(const opt of $("listenCandidate").options)opt.disabled=opt.value===ref;
+  const pairs=matched().map(c=>{
+    const a=c.measurements.get(candidate),b=c.measurements.get(ref),gain={};
+    for(const m of reviewMetrics){
+      const x=qualityValue(m,a[m]),y=qualityValue(m,b[m]);
+      gain[m]=valid(x)&&valid(y)?(higher(m)?x-y:y-x):NaN;
+    }
+    return {c,a,b,gain};
+  });
+  $("qualityStats").replaceChildren();
+  for(const m of reviewMetrics)qualityCard(m,pairs.map(p=>p.gain[m]).filter(valid));
+  const filters=$("listenFilter"),sorting=$("listenSort");
+  for(const opt of sorting.options)opt.disabled=!pairs.some(p=>valid(p.gain[opt.value]));
+  if(sorting.selectedOptions[0]?.disabled)sorting.value=reviewMetrics.find(m=>pairs.some(p=>valid(p.gain[m])))||reviewMetrics[0];
+  const sort=sorting.value;
+  for(const opt of filters.options){
+    opt.disabled=opt.value!=="all"&&!pairs.some(p=>valid(p.gain.Distance)&&(opt.value==="loss"||valid(p.gain.SNR)));
+    if(opt.disabled&&opt.selected)filters.value="all";
+  }
+  const shown=pairs.filter(({gain:g})=>{
+    switch(filters.value){
+      case "conflict":return g.Distance*g.SNR<0;
+      case "hidden":return g.Distance<0&&g.SNR>0;
+      case "loss":return g.Distance<0;
+      default:return true;
+    }
+  });
+  const rank=p=>valid(p.gain[sort])?p.gain[sort]:Infinity;
+  shown.sort((a,b)=>rank(a)-rank(b));
+  $("listenCount").textContent="Showing "+shown.length+" of "+pairs.length+" clips · "+candidate+" vs "+ref;
+  $("listenGuide").textContent="Each column shows the candidate above the reference. Green marks a better candidate score and rust marks a worse one. Times indicate the start of each codec’s own worst window within the excerpt. Choose a clip to compare all codecs.";
+  $("listenBody").replaceChildren();
+  for(const {c,a,b,gain} of shown){
+    const tr=add($("listenBody"),"tr"),title=add(tr,"td");
+    const btn=add(title,"button",c.name,"link");
+    btn.onclick=()=>{
+      $("sample").value=c.id;
+      $("sample").onchange();
+      $("overview").scrollIntoView();
+      $("sample").focus({preventScroll:true});
+    };
+    add(title,"small",c.category+(gain.Distance*gain.SNR<0?" · SNR and distance disagree":""));
+    for(const m of reviewMetrics){
+      const text=r=>m==="SNR"&&r.SNR===null?"Lossless":qualityText(m,r[m])+passage(r,m);
+      const td=add(tr,"td");
+      add(td,"span",text(a),color(gain[m]));
+      add(td,"small",text(b));
+    }
+  }
+  $("listenBody").parentElement.parentElement.scrollTop=0;
+}
+function raw(){
+  const query=$("search").value.trim().toLowerCase();
+  const active=selected().flatMap(c=>[...c.measurements.values()]).filter(r=>
+    [r.Sample,r.Category,r.Codec].some(s=>s.toLowerCase().includes(query)));
+  $("rawScope").textContent=active.length+" measurements in the selection. Full time includes setup. Heap is estimated retained memory per active voice. Allocation totals cover the whole clip.";
+  $("rawBody").replaceChildren();
+  for(const r of active){
+    const tr=add($("rawBody"),"tr");
+    for(const k of ["Sample","Category","Codec","Frames","Rate","Channels","Bytes","SNR","P50NS","P99NS","DecodeNS","LiveBytes","AllocBytes","Allocs"]){
+      const v=r[k];
+      add(tr,"td",k==="SNR"?(v===null?"Lossless":fixed(v,3)):typeof v==="string"?v:valid(v)&&v>=0?count(v):"—");
+    }
+    for(const m of qualityKeys)add(tr,"td",qualityText(m,r[m])+passage(r,m));
+  }
+}
+function render(){comparison();differences();listening();raw();}
+function playback(){
+  const voices=run.Voices||[];
+  $("playback").hidden=!voices.length;
+  $("voiceNote").textContent="Each callback decodes "+run.Buffer+" frames per voice. These separate measurements use the full playback workload and stay fixed when clip filters change.";
+  const limit=1e6,max=Math.max(limit,...voices.map(v=>v.P99NS));
+  for(const r of voices){
+    const tr=add($("voiceBody"),"tr");
+    add(tr,"td",r.Codec);
+    add(tr,"td",count(r.Count));
+    for(const ns of [r.P50NS,r.P99NS,r.MaxNS])add(tr,"td",duration(ns),ns>=limit?"bad":"");
+    add(tr,"td",count(r.Misses)+" / "+count(r.Callbacks),r.Misses?"bad":"good");
+    const td=add(tr,"td");
+    add(td,"small",fixed(100*r.P99NS/limit,1)+"%");
+    bar(td,r.P99NS/max,r.P99NS>=limit?"negative":"positive").classList.add("budget");
+  }
+  document.documentElement.style.setProperty("--deadline",100*limit/max+"%");
+  $("budgetNote").textContent="The line marks 1 ms. Bars share a scale from zero to "+duration(max)+". A miss means the entire callback took at least 1 ms.";
+}
+add($("machine"),"div",run.Host);
+add($("machine"),"div",run.Go+" · "+run.Buffer+" frames · "+run.Repeats+" repeats");
+const design=run.Complexity||[];
+const current=design.find(c=>c.Codec==="Paku");
+const previous=design.find(c=>c.Codec==="Paku previous");
+const stages=["Core","Format","Playback"];
+if(current?.Limit>0){
+  $("decisionBudget").hidden=false;
+  const left=current.Limit-current.Decisions;
+  $("used").textContent="Paku · "+current.Decisions+" of "+current.Limit+" decisions";
+  $("remaining").textContent=left>=0?left+" remaining":-left+" over limit";
+  if(previous){
+    const delta=current.Decisions-previous.Decisions;
+    $("remaining").textContent+=" · "+(delta>0?"+":"")+delta+" vs previous";
+  }
+  const track=add($("decisionScale"),"div",undefined,"track");
+  track.setAttribute("aria-hidden","true");
+  for(const label of stages){
+    const n=current.ByStage?.[label],style=label.toLowerCase();
+    if(!valid(n))continue;
+    const segment=add(track,"i",undefined,"segment "+style);
+    segment.style.width=100*n/current.Limit+"%";
+    add($("stageCosts"),"span",label+" "+n,"key "+style);
+  }
+}
+for(const r of design){
+  const tr=add($("designBody"),"tr");
+  add(tr,"td",r.Codec);
+  for(const label of stages)add(tr,"td",valid(r.ByStage?.[label])?count(r.ByStage[label]):"—","stage");
+  add(tr,"td",count(r.Decisions),"stage total");
+  add(tr,"td",count(r.Functions),"stage");
+  add(tr,"td",r.Details);
+}
+for(const note of run.Notes||[])add($("notes"),"li",note);
+choose("category","All categories","");
+for(const c of unique(rows.map(r=>r.Category)).sort())choose("category",c);
+for(const c of codecs){choose("reference",c);choose("candidate",c);}
+$("channels").onchange=$("category").onchange=()=>{
+  if(!members().length) $("category").value="";
+  updateClips();$("group").value=$("category").value?"Clip":"Category";render();
+};
+$("sample").onchange=()=>{$("group").value=$("sample").value||$("category").value?"Clip":"Category";render();};
+$("reference").onchange=()=>{if($("reference").value===$("candidate").value)setCandidate();render();};
+for(const k of ["speed","quality","memory","storage"])$(k).onchange=comparison;
+for(const k of ["metric","group"])$(k).onchange=differences;
+$("candidate").onchange=()=>{
+  if($("reference").value===$("candidate").value)setCandidate();
+  differences();listening();
+};
+$("search").oninput=raw;
+$("reset").onclick=()=>{
+  for(const select of document.querySelectorAll("select"))select.selectedIndex=0;
+  if(qualityKeys.includes("Distance"))$("quality").value=$("metric").value="Distance";
+  $("search").value="";
+  updateClips();setBaseline();setCandidate();render();
+};
+setupListening();playback();
+$("reset").click();
+</script>
+</html>

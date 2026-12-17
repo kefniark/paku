@@ -1,0 +1,4 @@
+mono 1 48000 1981
+overflow 1 44100 1
+stereo 2 44100 1920
+midside 2 48000 1981

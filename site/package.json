@@ -1,0 +1,10 @@
+{
+  "name": "paku-site",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource-variable/outfit": "5.3.1",
+    "marked": "18.4.2"
+  }
+}

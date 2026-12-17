@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     viewBox="0 0 1260 360" width="1260" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">Paku パクッ — A tiny audio codec for games.</title>
+  <desc id="desc">A coral cassette with reel eyes and sharp teeth chomps a sound wave, trailing loops of tape.</desc>
+  <defs>
+    <path id="spark" d="M0 -20 Q3 -3 17 0 Q3 3 0 20 Q-3 3 -17 0 Q-3 -3 0 -20Z"/>
+    <g id="word" fill-rule="evenodd">
+      <!-- P -->
+      <path d="M6 152V32Q6 8 29 5Q54 1 76 3C122 5 140 28 140 65C140 108 111 136 61 133V151
+               Q61 176 34 176Q6 176 6 152ZM61 48V91C82 93 94 85 94 67C94 52 83 45 61 48Z"/>
+      <!-- a -->
+      <path d="M236 63Q241 51 258 51Q282 51 282 73V154Q282 176 257 176Q238 176 235 162
+               C204 193 143 177 143 119C143 62 199 33 236 63ZM233 113C233 82 193 86 193 117
+               C193 147 233 142 233 113Z"/>
+      <!-- k -->
+      <path d="M294 153V26Q294 3 320 3Q345 3 345 26V87L375 57Q393 40 410 56Q429 74 409 93
+               L386 112L415 141Q433 161 411 175Q393 187 375 169L345 136V153Q345 176 319 176Q294 176 294 153Z"/>
+      <!-- u -->
+      <path d="M430 75Q430 51 456 51Q481 51 481 75V118C481 143 513 141 513 114V75Q513 51 539 51
+               Q564 51 564 75V153Q564 176 540 176Q520 176 516 162C490 192 430 182 430 129Z"/>
+    </g>
+  </defs>
+
+  <rect width="1260" height="360" rx="24" fill="#191931"/>
+  <g fill="#ffd355">
+    <use xlink:href="#spark" transform="translate(57 98) scale(.8)"/>
+    <use xlink:href="#spark" transform="translate(668 282) scale(.85)"/>
+  </g>
+  <g fill="#70e8d1">
+    <use xlink:href="#spark" transform="translate(692 91)"/>
+    <circle cx="674" cy="111" r="4"/>
+    <circle cx="691" cy="265" r="4"/>
+  </g>
+
+  <!-- Custom lettering -->
+  <g transform="translate(108 61) skewX(-8) scale(.93 1)">
+    <use xlink:href="#word" y="10" fill="#fa605c"/>
+    <use xlink:href="#word" fill="#fff3d9"/>
+  </g>
+  <g id="kana" transform="translate(500 54) rotate(-7)" fill="none" stroke="#ffd355" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke-width="8" d="M10 8Q7 22 -3 30M25 8Q32 16 36 29M60 5Q56 15 47 21M59 9H78Q74 29 54 35M91 17L94 23M102 14L104 20M117 15Q115 33 98 37"/>
+    <circle cx="36" cy="1" r="5" stroke-width="4"/>
+  </g>
+  <text x="92" y="303" textLength="505" lengthAdjust="spacingAndGlyphs"
+        font-family="Trebuchet MS, DejaVu Sans, sans-serif" font-size="33" font-weight="bold"
+        fill="#fff3d9">A tiny audio codec for games.</text>
+
+  <g id="mascot">
+  <!-- The loose ribbon trails behind the cassette. -->
+  <g stroke="#100f24" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <g fill="#79577e">
+      <path d="M966 93C991 -12 1100 0 1131 63C1152 108 1104 126 1134 154L1091 165
+               C1079 130 1124 104 1110 72C1091 28 1029 42 1006 101Z"/>
+      <path d="M1068 139C1129 154 1155 23 1214 100C1243 139 1212 181 1152 191
+               C1101 200 1060 235 1121 239C1227 245 1179 368 1039 313L1052 274
+               C1086 313 1160 307 1168 282C1173 261 1078 295 1066 238
+               C1051 167 1129 162 1167 149C1228 128 1205 100 1177 126
+               C1145 157 1110 179 1060 171Z"/>
+    </g>
+    <g stroke="none">
+      <path fill="#493552" d="M1111 67Q1097 43 1069 43Q1102 39 1128 66C1143 98 1120 114 1122 132L1101 141Q1124 88 1111 67Z
+               M1203 115Q1219 116 1220 136Q1216 172 1151 188C1132 191 1114 202 1105 210Q1097 179 1143 160Q1209 143 1203 115Z
+               M1068 229Q1078 267 1140 267C1158 267 1170 271 1163 287C1161 276 1083 301 1069 238Z"/>
+      <path fill="#f1cfef" d="M1020 34L1043 23L1039 30L1054 32L1031 42L1035 35Z
+               M1173 91L1192 83L1189 90L1201 94L1183 102L1186 95Z
+               M1087 207L1103 192L1102 199L1114 197L1099 212L1099 205Z
+               M1081 319L1098 310L1118 312L1100 323Z"/>
+    </g>
+    <path fill="none" stroke="#59587c" d="M1129 218H1210M1163 237H1230M1199 274H1211"/>
+    <path stroke="#fa605c" d="M1227 274H1231"/>
+  </g>
+
+  <!-- Paku, the tape monster -->
+  <g transform="matrix(1 .205 -.30 1 807 20)" stroke="#100f24" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Running feet -->
+    <path fill="#fa605c" d="M25 213L64 214L54 267Q52 279 38 276L-7 265Q-23 260 -15 245Q-9 233 10 239L18 242Z
+             M156 212H193L189 256Q189 267 178 267H154Q143 267 146 255Z"/>
+    <path fill="#ff9967" stroke="none" d="M-13 251Q-6 234 14 244L40 259Q15 251 -13 251M150 253L152 244H186L185 258Z"/>
+    <!-- Case, label and tape window -->
+    <rect x="15" y="7" width="296" height="222" rx="21" fill="#ca3847"/>
+    <rect width="296" height="222" rx="19" fill="#fa605c"/>
+    <path d="M6 38V20Q6 6 21 6H270" fill="none" stroke="#ff9c83" stroke-width="5"/>
+    <rect x="19" y="61" width="258" height="112" rx="9" fill="none" stroke="#c53749" stroke-width="5"/>
+    <rect x="74" y="14" width="126" height="24" rx="2" fill="#fff3d9" stroke-width="5"/>
+    <path stroke="#f9a08a" stroke-width="3" d="M85 26H189"/>
+    <path fill="#ffd355" stroke="none" d="M210 37L224 14H237L223 37ZM230 37L244 14H263L249 37Z"/>
+    <path fill="#ffd355" stroke-width="5" d="M40 14L49 30L66 32L51 44L54 60L38 53L22 63L25 46L11 34L31 31Z"/>
+    <path fill="#ffd355" stroke-width="5" d="M242 136H279L255 159H282L232 194L244 170H222Z"/>
+    <g fill="#885774" stroke-width="5">
+      <circle cx="16" cy="16" r="6"/><circle cx="279" cy="17" r="6"/><circle cx="279" cy="205" r="6"/>
+    </g>
+    <path fill="#191931" stroke="none" d="M205 196H218V209H205ZM228 196H241V209H228Z"/>
+    <circle cx="21" cy="207" r="7" fill="#191931" stroke="none"/>
+    <rect x="74" y="63" width="135" height="58" rx="14" fill="#2c203c"/>
+    <path fill="#694569" stroke="none" d="M108 67H136Q154 92 136 117H108ZM185 67H161Q143 92 161 117H185Z"/>
+    <!-- Tape reels double as eyes. -->
+    <g id="reel" transform="translate(77 93)">
+      <circle r="44" fill="#fff3d9"/>
+      <circle r="16" fill="#16152d" stroke="none"/>
+      <path stroke-width="8" stroke-linecap="butt" d="M-34 -7H-26M27 -7H35M-28 18L-22 14M24 14L30 18M0 27V34"/>
+    </g>
+    <use xlink:href="#reel" x="126"/>
+    <path stroke-width="10" d="M53 70L93 96M186 96L225 70"/>
+    <!-- Chomp -->
+    <path fill="#191931" d="M29 141H209L186 207H47Z"/>
+    <path fill="#fa605c" stroke="none" d="M128 203Q149 155 192 179L183 203Z"/>
+    <path fill="#fff3d9" stroke-width="3" d="M42 144L64 169L78 144L102 169L117 144L141 169L157 144L180 169L195 144Z
+             M53 204L68 177L91 204L109 177L130 204L148 177L171 204Z"/>
+  </g>
+
+  <!-- Audio waveform -->
+  <g fill="none" stroke-linecap="round" stroke-width="11">
+    <path stroke="#fa605c" d="M644 200V202M658 193V209M672 183V219M686 193V209"/>
+    <path stroke="#ff9462" d="M700 173V229M714 147V255M728 161V241M742 187V215"/>
+    <path stroke="#ffd355" d="M756 183V219M770 188V214M784 196V206M798 191V211M812 199V203"/>
+  </g>
+  <path fill="#ffd355" d="M758 102L732 70L743 63L764 98ZM774 90L770 56L783 55L780 90ZM747 122L721 112L727 101L750 117Z"/>
+  </g>
+</svg>

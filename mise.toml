@@ -1,0 +1,119 @@
+min_version = "2026.11.5"
+
+[tools]
+go = "1.27.4"
+golangci-lint = "2.15.0"
+zig = "0.17.1"
+dotnet = "10.0.405"
+node = "26.14.0"
+"aqua:bytecodealliance/wasm-tools" = "1.263.0"
+
+[settings]
+# Keep nested Go commands on the pinned compiler when the shell has another Go on PATH.
+activate_aggressive = true
+
+[tasks.build]
+description = "Build the Go CLI and benchmarks, native decoder, WebAssembly and C#"
+depends = ["build:*"]
+
+[tasks.lint]
+description = "Check formatting and run static analysis across all implementations"
+depends = ["lint:*"]
+
+[tasks.test]
+description = "Run all unit tests and decoder conformance checks"
+depends = ["test:*"]
+
+[tasks.check]
+description = "Build, lint and test all implementations"
+depends = ["build", "lint", "test"]
+
+[tasks."build:go"]
+description = "Build the Paku CLI and compile the benchmark module"
+run = ["go build ./cmd/paku", "go build -C bench ./..."]
+
+[tasks."lint:go"]
+description = "Lint and check formatting in both Go modules"
+run = ["golangci-lint run ./...", "cd bench && golangci-lint run ./..."]
+
+[tasks."test:go"]
+description = "Test the Go codec, CLI, shared vectors and benchmarks"
+run = ["go test ./...", "go test -C bench ./..."]
+
+[tasks."test:simd"]
+description = "Test the Go decoder with standard library SIMD enabled"
+env = { GOEXPERIMENT = "simd" }
+run = "go test ."
+
+[tasks."build:zig"]
+description = "Build the native Zig decoder and install its C header and static library"
+dir = "decoders/zig"
+run = "zig build -Doptimize=fast"
+
+[tasks."lint:zig"]
+description = "Check Zig formatting and compile the C interface with warnings as errors"
+dir = "decoders/zig"
+run = ["zig fmt --check build.zig paku.zig c.zig", "zig build check"]
+
+[tasks."test:zig"]
+description = "Test the Zig decoder through its C interface"
+dir = "decoders/zig"
+run = "zig build test"
+
+[tasks."build:wasm"]
+description = "Build the freestanding WebAssembly decoder"
+dir = "decoders/zig"
+run = "zig build wasm"
+
+[tasks."lint:wasm"]
+description = "Validate the WebAssembly binary and check its Node test harness"
+depends = ["build:wasm"]
+dir = "decoders/zig"
+run = ["wasm-tools validate zig-out/bin/paku.wasm", "node --check test-wasm.mjs"]
+
+[tasks."test:wasm"]
+description = "Test the WebAssembly decoder in Node"
+depends = ["build:wasm"]
+dir = "decoders/zig"
+run = "node test-wasm.mjs"
+
+[tasks."build:csharp"]
+description = "Build the .NET Standard decoder and its conformance runner"
+run = "dotnet build decoders/csharp/tests/Tests.csproj -c Release -warnaserror -p:EnableNETAnalyzers=true"
+
+[tasks."lint:csharp"]
+description = "Run .NET analyzers and check C# formatting"
+depends = ["build:csharp"]
+dir = "decoders/csharp"
+run = "dotnet format whitespace --folder . --include Paku.cs tests/Program.cs --verify-no-changes"
+
+[tasks."test:csharp"]
+description = "Test C# playback, seeking and managed allocations"
+depends = ["build:csharp"]
+run = "dotnet run --project decoders/csharp/tests -c Release --no-build"
+
+[tasks.decoder-budget]
+description = "Check the Paku decoder against its 50-decision limit"
+run = "go test -C bench -count=1 -v -run '^TestDecoderBudget$' ./internal/complexity"
+
+[tasks.reports]
+description = "Serve the local benchmark dashboard on port 8765"
+run = "go run -C bench ./cmd/reports"
+
+[tasks."site:install"]
+description = "Install the locked Markdown renderer and site fonts"
+dir = "site"
+sources = ["package.json", "package-lock.json"]
+outputs = ["node_modules/.package-lock.json"]
+run = "npm ci --ignore-scripts --no-audit --no-fund"
+
+[tasks."site:build"]
+description = "Generate the GitHub Pages site in site/dist"
+depends = ["site:install", "build:wasm"]
+dir = "site"
+run = "node build.mjs"
+
+[tasks."site:serve"]
+description = "Preview Paku at http://127.0.0.1:8000/"
+depends = ["site:build"]
+run = "mise exec python@3.12.12 -- python -m http.server 8000 --bind 127.0.0.1 --directory site/dist"

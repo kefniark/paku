@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="448" viewBox="0 0 800 448"
+     role="img" aria-labelledby="title desc" font-family="Arial, Liberation Sans, sans-serif" fill="#161616">
+  <title id="title">Go decoder decisions versus bitrate for nine compressed formats</title>
+  <desc id="desc">Moving up one major grid line means ten times as many code decisions.
+    Opus has 1,196, FLAC 374, Vorbis 337, MP3 331, WavPack 232, ADPCM 68, Paku 34,
+    QOA 29 and SEA 28. Paku averages 200 kb/s, QOA and SEA about 285 kb/s.</desc>
+  <rect width="800" height="448" fill="#fff"/>
+
+  <!-- x = 122 + 0.72 × kb/s, y = 500 − 142 × log10(decisions). -->
+  <path d="M122 74H770M122 216H770" stroke="#d4d4d4" stroke-width="1.5"/>
+  <path d="M168 144L696 338H168Z" fill="#fff6fc" stroke="#bd519e" stroke-width="2.5"
+        stroke-linecap="round" stroke-dasharray="1 6" stroke-linejoin="round"/>
+  <g stroke="#161616" fill="none">
+    <path stroke-width="3" d="M122 22V358H770"/>
+    <path stroke-width="2" d="M115 74h7M115 216h7M115 358h7
+      M122 358v7M194 358v7M266 358v7M338 358v7M410 358v7M482 358v7M554 358v7M626 358v7M698 358v7M770 358v7"/>
+  </g>
+  <g font-size="23" text-anchor="end">
+    <text x="104" y="82">1,000</text>
+    <text x="104" y="224">100</text>
+    <text x="104" y="366">10</text>
+  </g>
+  <g font-size="23" text-anchor="middle">
+    <text x="122" y="393">0</text>
+    <text x="194" y="393">100</text>
+    <text x="266" y="393">200</text>
+    <text x="338" y="393">300</text>
+    <text x="410" y="393">400</text>
+    <text x="482" y="393">500</text>
+    <text x="554" y="393">600</text>
+    <text x="626" y="393">700</text>
+    <text x="698" y="393">800</text>
+    <text x="770" y="393">900</text>
+    <g font-size="27" font-weight="bold">
+      <text x="446" y="431">Bitrate (kb/s)</text>
+      <text transform="translate(33 190) rotate(-90)" font-size="25">Decoder decisions (log scale)</text>
+    </g>
+  </g>
+
+  <g stroke="#515151" stroke-width="2" fill="none">
+    <path d="M218.30 142.18L250 110H267M237.70 141.08L251 165H267"/>
+    <path d="M696.88 134.65L667 118H650M679.16 164.10L659 181H642"/>
+    <path d="M381.52 239.78H487"/>
+  </g>
+  <rect x="465" y="12" width="306" height="49" rx="7" fill="#fafafa" stroke="#c5c5c5"/>
+  <g stroke="#161616" stroke-width="1.8" fill="#70c58b">
+    <circle cx="488" cy="36" r="9"/>
+    <circle cx="206.66" cy="62.96" r="8"/>
+    <circle cx="218.30" cy="142.18" r="7"/>
+    <circle cx="237.70" cy="141.08" r="7"/>
+    <circle cx="381.52" cy="239.78" r="8"/>
+    <circle cx="265.70" cy="282.53" r="8"/>
+    <!-- QOA and SEA overlap at this scale. -->
+    <circle cx="327.33" cy="292.34" r="7"/>
+    <circle cx="327.21" cy="294.50" r="7"/>
+    <g fill="#ce91ce">
+      <circle cx="619" cy="36" r="9"/>
+      <circle cx="696.88" cy="134.65" r="8"/>
+      <circle cx="679.16" cy="164.10" r="8"/>
+    </g>
+  </g>
+  <g font-size="26" stroke="white" stroke-width="5" paint-order="stroke" stroke-linejoin="round">
+    <text x="506" y="45">Lossy</text>
+    <text x="637" y="45">Lossless</text>
+    <text x="226" y="64">Opus (1,196)</text>
+    <text x="277" y="119">MP3 (331)</text>
+    <text x="277" y="174">Vorbis (337)</text>
+    <text x="640" y="127" text-anchor="end">FLAC (374)</text>
+    <text x="632" y="190" text-anchor="end">WavPack (232)</text>
+    <text x="497" y="249">ADPCM (68)</text>
+    <text x="282" y="276" font-weight="bold">Paku (34)</text>
+    <text x="327" y="326" text-anchor="middle">QOA (29), SEA (28)</text>
+  </g>
+</svg>
