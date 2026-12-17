@@ -75,11 +75,11 @@ for (const [id, name, file] of pages) {
       if (token.type === 'image') token.href = root + 'assets/' + basename(token.href)
       if (token.type !== 'link' || /^(https?:|#)/.test(token.href)) return
       const [path, hash] = token.href.split('#')
-      const target = join(dirname(file), path)
+      const target = relative('.', join(dirname(file), path)).replaceAll('\\', '/')
       const page = pages.find(([, , source]) => target === source)
       if (page) token.href = url(page[0]) + (hash ? '#' + hash : '')
       else {
-        const repoPath = relative('..', target)
+        const repoPath = relative('..', target).replaceAll('\\', '/')
         token.href = `${repo}/${repoPath.includes('.') ? 'blob' : 'tree'}/main/${repoPath}`
       }
     },

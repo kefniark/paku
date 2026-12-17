@@ -12,7 +12,7 @@ Paku used **30% less space than QOA**.
 Encode WAV files with the Paku CLI. Play them back in Go, Zig, C, C++, C# or
 WebAssembly.
 
-**[Hear Paku and get started](https://kefniark.github.io/paku/)**
+**[Download Paku](https://github.com/kefniark/paku/releases)** · **[Hear Paku and get started](https://kefniark.github.io/paku/)**
 
 [Performance](https://kefniark.github.io/paku/performance/) · [Quality](https://kefniark.github.io/paku/quality/) · [File specification](https://kefniark.github.io/paku/specification/) · [Decoders](https://kefniark.github.io/paku/decoders/) · [Benchmark](https://kefniark.github.io/paku/benchmark/) · [MIT license](LICENSE)
 

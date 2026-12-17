@@ -1,6 +1,6 @@
 # Paku playback
 
-Use the [Go CLI](../site/index.md#quick-start) to encode assets. All decoders
+Use the [Paku CLI](../site/index.md#quick-start) to encode assets. All decoders
 read the same [Paku packets](../conformance/format.md). Keep the compressed
 data immutable and share one clip across voices.
 
@@ -71,16 +71,25 @@ voice = loop;
 
 ## C and C++
 
-Run `zig build -Doptimize=fast` with Zig 0.17.1 from `decoders/zig` to install
-[paku.h](zig/paku.h) and a static library under `zig-out/`.
+Download [`paku-c.zip` from GitHub Releases](https://github.com/kefniark/paku/releases).
+Add `include/` to your header search path and include [paku.h](zig/paku.h).
+Link the static library for your target from `lib/`. The ZIP includes x64
+and ARM64 builds for Linux, macOS and Windows. No Zig installation is required.
+
+| Target | Example from the extracted folder |
+|---|---|
+| Linux x64 | `cc game.c -Iinclude lib/linux-x64/libpaku.a -o game` |
+| macOS Apple silicon | `c++ game.cpp -Iinclude lib/macos-arm64/libpaku.a -o game` |
+| Windows x64 (MSVC) | `cl /Iinclude game.cpp lib\windows-x64\paku.lib` |
+
 Use `paku_index_len` to size the index, then `paku_open`, `paku_at`
 and `paku_read`. The caller owns all memory. See [test.c](zig/test.c)
 for a complete example.
 
 ## WebAssembly
 
-Run `zig build wasm` from `decoders/zig` to create
-`zig-out/bin/paku.wasm`. The freestanding module exports its memory,
+Download [`paku.wasm` from GitHub Releases](https://github.com/kefniark/paku/releases).
+The freestanding module exports its memory,
 `__heap_base` and the four C functions. Pass offsets into that memory
 for pointers. [The Node test](zig/test-wasm.mjs) shows how to lay out
 the clip, voice, index, packet and PCM buffer. The [homepage player](../site/assets/audio.js)
@@ -109,3 +118,8 @@ stage. Add a suffix to work on one implementation.
 
 For example, `mise run test:wasm` builds the module and checks it
 against the [shared vectors](../conformance/vectors) in Node.
+
+Run `mise run release` to build the download packages and `SHA256SUMS`
+locally in `dist/`. Publishing a GitHub release runs the same build and
+attaches the downloads. Running the **Release artifacts** workflow manually
+creates a preview in GitHub Actions.

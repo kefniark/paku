@@ -14,20 +14,22 @@ Paku builds on [Quite OK Audio](https://qoaformat.org/) (QOA) to shrink your sou
 
 ## Quick start
 
-Clone [Paku on GitHub](https://github.com/kefniark/paku) and run the CLI from the repository root with Go 1.27 or later. The encoder picks the settings for each sound automatically.
+Download the [Paku CLI](https://github.com/kefniark/paku/releases) ZIP for your operating system and CPU. Choose `x64` for Intel or AMD and `arm64` for Apple silicon or other 64-bit Arm devices. Extract the archive and put `paku` (or `paku.exe` on Windows) on your PATH.
+
+The CLI runs without Go installed. To run from the [source tree](https://github.com/kefniark/paku) with Go 1.27 or later, replace `paku` in the commands below with `go run ./cmd/paku`.
 
 ### Encode one sound
 
 ```sh
-go run ./cmd/paku encode effect.wav
+paku encode effect.wav
 ```
 
-This creates `effect.paku` next to the WAV. Store the channel count alongside the packet so your [decoder](../decoders/README.md) knows how to open it.
+Paku chooses the encoding settings automatically and creates `effect.paku` next to the WAV. Store the channel count alongside the packet so your [decoder](../decoders/README.md) knows how to open it.
 
 ### Encode a sound bank
 
 ```sh
-go run ./cmd/paku encode sounds/ --output assets/
+paku encode sounds/ --output assets/
 ```
 
 Paku preserves the directory structure. It accepts mono or stereo integer PCM WAVs at 16, 24 or 32 bits. Use `--force` to replace existing output files.
@@ -35,7 +37,7 @@ Paku preserves the directory structure. It accepts mono or stereo integer PCM WA
 For other formats, pipe a WAV from FFmpeg without creating a temporary file.
 
 ```sh
-ffmpeg -i music.flac -f wav -c:a pcm_s16le - | go run ./cmd/paku encode - -o music.paku
+ffmpeg -i music.flac -f wav -c:a pcm_s16le - | paku encode - -o music.paku
 ```
 
 ## How Paku works

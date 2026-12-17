@@ -1,0 +1,20 @@
+Paku decoder for C and C++
+
+Add include/ to your compiler's header search path and include "paku.h".
+Link the static library for your game's target OS and architecture.
+Choose x64 for Intel or AMD and arm64 for Apple silicon or 64-bit Arm.
+
+Linux x64
+    cc game.c -Iinclude lib/linux-x64/libpaku.a -o game
+
+macOS Apple silicon
+    c++ game.cpp -Iinclude lib/macos-arm64/libpaku.a -o game
+
+Windows x64 (Visual Studio developer prompt)
+    cl /Iinclude game.cpp lib\windows-x64\paku.lib
+
+Keep the packet, clip and seek index alive while any voice uses them.
+One clip can serve many voices. Seek positions count frames and reads
+return the number of interleaved 16-bit samples written.
+
+https://kefniark.github.io/paku/decoders/#c-and-c

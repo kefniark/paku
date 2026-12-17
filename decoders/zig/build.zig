@@ -16,6 +16,7 @@ pub fn build(b: *std.Build) void {
             .target = target,
             .optimize = optimize,
             .pic = true,
+            .strip = b.option(bool, "strip", "Strip debug symbols from the static library"),
         }),
     });
     lib.installHeader(b.path("paku.h"), "paku.h");

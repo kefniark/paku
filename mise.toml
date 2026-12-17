@@ -28,6 +28,11 @@ depends = ["test:*"]
 description = "Build, lint and test all implementations"
 depends = ["build", "lint", "test"]
 
+[tasks.release]
+description = "Test and package the CLI, C/C++ libraries and WebAssembly decoder in dist/"
+depends = ["test:zig", "test:wasm"]
+run = ["go test ./...", "mise exec python@3.12.12 -- python scripts/release.py"]
+
 [tasks."build:go"]
 description = "Build the Paku CLI and compile the benchmark module"
 run = ["go build ./cmd/paku", "go build -C bench ./..."]
