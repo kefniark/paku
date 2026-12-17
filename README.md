@@ -4,6 +4,11 @@
 [Quite OK Audio (QOA)](https://qoaformat.org/). Across 122 test clips,
 Paku used **30% less space than QOA**.
 
+- **Tiny decoder** built on simple integer math.
+- **Low CPU and RAM use** with no heap allocations during playback.
+- **Low latency** when starting, seeking or looping sounds.
+- **100+ sounds at once** in our [Go playback benchmark](https://kefniark.github.io/paku/performance/#playback).
+
 Encode WAV files with the Paku CLI. Play them back in Go, Zig, C, C++, C# or
 WebAssembly.
 
@@ -13,16 +18,13 @@ WebAssembly.
 
 ## Why games?
 
-A game can keep hundreds of sounds ready to play, even when only a few
-are audible. Like QOA, Paku lets you keep those sounds compressed in
-memory and decode just enough for the next audio buffer.
+Games often decode MP3 or Opus sound effects ahead of time to keep
+playback latency low. Storing the uncompressed PCM in memory can turn
+a small sound bank into a large part of a game's RAM budget.
 
-When the same effect plays several times in quick succession, each voice
-keeps its own playback position and shares the same compressed clip.
-After opening the clip, playback, seeking and looping require **no heap allocations**.
-
-In our [playback benchmark](https://kefniark.github.io/paku/performance/#playback),
-the Go decoder used **1.9% of one CPU core** for 128 simultaneous voices.
+Like QOA, Paku decodes sounds as they play. Multiple voices share one
+compressed copy of a clip in memory, each with its own playback position.
+Sounds can start quickly and CPU use stays low even when many voices overlap.
 
 ## Where Paku fits
 
