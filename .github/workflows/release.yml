@@ -21,6 +21,9 @@ jobs:
         run: |
           (cd dist && sha256sum --check SHA256SUMS)
           unzip -q dist/paku-cli-linux-x64.zip -d cli
+          cmp LICENSE dist/paku.wasm.LICENSE.txt
+          cmp LICENSE cli/LICENSE
+          cmp "$(go env GOROOT)/LICENSE" cli/GO-LICENSE
           cli/paku --help
           unzip -q dist/paku-c.zip -d native
           cp decoders/zig/test.c native/

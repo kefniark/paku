@@ -3,7 +3,7 @@
 import hashlib
 import os
 from pathlib import Path
-from subprocess import run
+from subprocess import check_output, run
 from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
@@ -31,6 +31,7 @@ def archive(output, files):
 
 
 def build(work):
+    go_license = Path(check_output(["go", "env", "GOROOT"], text=True).strip()) / "LICENSE"
     native = {"include/paku.h": ZIG / "paku.h", "README.txt": ZIG / "linking.txt"}
     for system, goos, zig_os in SYSTEMS:
         for arch, goarch, zig_arch in ARCHES:
@@ -42,7 +43,7 @@ def build(work):
                 env=dict(os.environ, GOOS=goos, GOARCH=goarch, CGO_ENABLED="0"),
                 check=True,
             )
-            archive(work / f"paku-cli-{target}.zip", {binary: work / binary})
+            archive(work / f"paku-cli-{target}.zip", {binary: work / binary, "GO-LICENSE": go_license})
 
             # Keep the packaged library usable on older CPUs than the build host.
             prefix = work / target
@@ -56,7 +57,9 @@ def build(work):
             native[f"lib/{target}/{library}"] = prefix / "lib" / library
 
     archive(work / "paku-c.zip", native)
-    assets = sorted(work.glob("*.zip")) + [ZIG / "zig-out/bin/paku.wasm"]
+    notice = work / "paku.wasm.LICENSE.txt"
+    notice.write_bytes(Path("LICENSE").read_bytes())
+    assets = sorted(work.glob("*.zip")) + [ZIG / "zig-out/bin/paku.wasm", notice]
     DIST.mkdir(exist_ok=True)
     hashes = []
     for asset in assets:

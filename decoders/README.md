@@ -88,7 +88,7 @@ for a complete example.
 
 ## WebAssembly
 
-Download [`paku.wasm` from GitHub Releases](https://github.com/kefniark/paku/releases).
+Download `paku.wasm` and its accompanying `paku.wasm.LICENSE.txt` from [GitHub Releases](https://github.com/kefniark/paku/releases). Keep the notice with the module when you redistribute it.
 The freestanding module exports its memory,
 `__heap_base` and the four C functions. Pass offsets into that memory
 for pointers. [The Node test](zig/test-wasm.mjs) shows how to lay out

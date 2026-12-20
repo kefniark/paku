@@ -9,10 +9,10 @@ Paku used **30% less space than QOA**.
 - **Low latency** when starting, seeking or looping sounds.
 - **100+ sounds at once** in our [Go playback benchmark](https://kefniark.github.io/paku/performance/#playback).
 
-Encode WAV files with the Paku CLI. Play them back in Go, Zig, C, C++, C# or
-WebAssembly.
+Encode a WAV with `paku encode effect.wav`. Play it back in Go, Zig, C, C++,
+C# or WebAssembly.
 
-**[Download Paku](https://github.com/kefniark/paku/releases)** · **[Hear Paku and get started](https://kefniark.github.io/paku/)**
+**[Download the Paku CLI](https://github.com/kefniark/paku/releases)** · **[Hear Paku and get started](https://kefniark.github.io/paku/)**
 
 [Performance](https://kefniark.github.io/paku/performance/) · [Quality](https://kefniark.github.io/paku/quality/) · [File specification](https://kefniark.github.io/paku/specification/) · [Decoders](https://kefniark.github.io/paku/decoders/) · [Benchmark](https://kefniark.github.io/paku/benchmark/) · [MIT license](LICENSE)
 

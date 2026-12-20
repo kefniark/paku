@@ -14,9 +14,9 @@ Paku builds on [Quite OK Audio](https://qoaformat.org/) (QOA) to shrink your sou
 
 ## Quick start
 
-Download the [Paku CLI](https://github.com/kefniark/paku/releases) ZIP for your operating system and CPU. Choose `x64` for Intel or AMD and `arm64` for Apple silicon or other 64-bit Arm devices. Extract the archive and put `paku` (or `paku.exe` on Windows) on your PATH.
+[Download the Paku CLI](https://github.com/kefniark/paku/releases) for Linux, macOS or Windows. Choose `x64` for Intel or AMD and `arm64` for Apple silicon or other 64-bit Arm devices.
 
-The CLI runs without Go installed. To run from the [source tree](https://github.com/kefniark/paku) with Go 1.27 or later, replace `paku` in the commands below with `go run ./cmd/paku`.
+Extract `paku-cli-<os>-<arch>.zip` and add the folder containing `paku` (`paku.exe` on Windows) to your PATH. Run `paku --help` to check the installation.
 
 ### Encode one sound
 
@@ -46,4 +46,10 @@ ffmpeg -i music.flac -f wav -c:a pcm_s16le - | paku encode - -o music.paku
 
 **At playback**, the decoder follows the choices already stored in each [48-frame block](../conformance/format.md#block-decoding). Every voice shares the same compressed clip. To repeat part of a sound, save a copy of its playback cursor and restore it at the loop boundary.
 
-Paku is open source and uses lossy compression. The [quality comparison](quality.md) shows where vocals and ringing instruments can lose detail.
+The [quality comparison](quality.md) shows where vocals and ringing instruments can lose detail.
+
+## Open source and patents
+
+Paku uses established audio techniques. It predicts each sample from the previous two, then stores a compact approximation of the difference.
+
+Paku is [MIT licensed](https://github.com/kefniark/paku/blob/main/LICENSE). You can modify the decoder and ship it in commercial games without paying royalties to the project. Keep the copyright and license notices with your copy. The MIT license doesn’t cover third-party patent rights.

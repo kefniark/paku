@@ -32,6 +32,7 @@ for (const font of ['dm-sans', 'outfit']) {
   cpSync(`${base}/files/${font}-latin-wght-normal.woff2`, `dist/assets/${font}.woff2`)
   cpSync(base + '/LICENSE', `dist/assets/${font}-license.txt`)
 }
+cpSync('../LICENSE', 'dist/assets/paku.wasm.LICENSE.txt')
 cpSync('../decoders/zig/zig-out/bin/paku.wasm', 'dist/assets/paku.wasm')
 const { samples, rate } = await decode(
   readFileSync('dist/assets/paku.wasm'),
